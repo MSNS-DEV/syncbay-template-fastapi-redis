@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
 ## [1.0.0] - 2026-11-26
 
 ### Added
@@ -22,3 +24,11 @@ All notable changes to this project are documented here. The format is based on
 - Alpine multi-stage Docker image (non-root), `compose.yaml`, `syncbay.json` manifest.
 - Tests: ruff, mypy (strict), pytest unit + API suites, Playwright end-to-end tests, GitHub
   Actions CI.
+- Community health files (contributing guide, Contributor Covenant 2.1, security policy, issue
+  forms, pull request template) and a `release-announce` workflow that posts release notes to the
+  Announcements discussion category.
+
+### Security
+
+- Request bodies are capped at 256 KiB before they are parsed (413), so an anonymous oversized POST
+  can no longer exhaust the container's memory.

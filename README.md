@@ -2,7 +2,13 @@
 
 A Notes REST API with JWT auth, PostgreSQL full-text search, Redis caching and rate limiting, and a small web UI. Production-shaped and ready to deploy.
 
-![The notes screen: a searchable list on the left and a rendered Markdown note on the right](docs/screenshots/notes-search.png)
+[![CI](https://github.com/MSNS-DEV/syncbay-template-fastapi-redis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MSNS-DEV/syncbay-template-fastapi-redis/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/MSNS-DEV/syncbay-template-fastapi-redis)](https://github.com/MSNS-DEV/syncbay-template-fastapi-redis/releases)
+[![GitHub stars](https://img.shields.io/github/stars/MSNS-DEV/syncbay-template-fastapi-redis?style=flat)](https://github.com/MSNS-DEV/syncbay-template-fastapi-redis/stargazers)
+[![Discussions](https://img.shields.io/github/discussions/MSNS-DEV/syncbay-template-fastapi-redis)](https://github.com/MSNS-DEV/syncbay-template-fastapi-redis/discussions)
+
+![Home page in light mode](docs/screenshots/home-light.png)
 
 [![Deploy to Syncbay](https://syncbay.app/button.svg)](https://syncbay.app/new?template=MSNS-DEV/syncbay-template-fastapi-redis)
 
@@ -17,9 +23,9 @@ A Notes REST API with JWT auth, PostgreSQL full-text search, Redis caching and r
 - **OpenAPI docs** at `/docs`, plus `/health`, JSON logs, security headers (CSP, `frame-ancestors 'none'`) and graceful shutdown.
 - **Small image:** Python 3.12 on Alpine, multi-stage, runs as non-root. The image is about 133 MB and the app idles at about 67 MB of RAM (see [`docs/metrics.json`](docs/metrics.json)).
 
-| Light | Dark |
+| Notes with search | Dark |
 | --- | --- |
-| ![Landing page, light](docs/screenshots/home-light.png) | ![Landing page, dark](docs/screenshots/home-dark.png) |
+| ![Notes with search](docs/screenshots/notes-search.png) | ![Landing page, dark](docs/screenshots/home-dark.png) |
 
 ## Quick start
 
@@ -103,9 +109,29 @@ cd e2e && npm ci && npx playwright install chromium && npm test
 
 The end-to-end suite covers health, register → create → search → edit → delete, validation errors, dark mode and the `429` after the auth rate limit is exceeded. It also refreshes the screenshots in `docs/screenshots/`. CI (`.github/workflows/ci.yml`) runs all of these, plus `docker build` and `pip-audit`.
 
+## Measured footprint
+
+Measured on 2026-11-26 with Docker 29 on Linux; the raw numbers are in [`docs/metrics.json`](docs/metrics.json). Your hardware will give different numbers.
+
+| Metric | Value |
+| --- | --- |
+| Image size (`docker image inspect`) | 133.3 MB |
+| Idle memory, app container | 67.4 MB |
+| Cold start until `/health` answers 200 | 4,109 ms (4.1 s) |
+| Base images | `python:3.12-alpine3.22`, `postgres:16-alpine`, `redis:7-alpine` |
+
+Image size is `docker image inspect --format '{{.Size}}'` divided by 10⁶. Idle memory is `docker stats --no-stream` for the app container after the stack is healthy, five requests and 60 s of idle time. Cold start is the time from `docker compose up -d app`, with the database services already healthy, until `/health` answers 200.
+
 ## Deploy on Syncbay
 
 Click **Deploy to Syncbay** above. `syncbay.json` asks Syncbay for a PostgreSQL database (`DATABASE_URL`) and a Redis instance (`REDIS_URL`), and generates `JWT_SECRET`. It sets `TRUSTED_PROXY_HOPS=1`, so rate limits apply to the real client IP behind the Syncbay edge. The health check path is `/health` and the app listens on port 8000.
+
+## Community
+
+- **Questions and ideas:** [Discussions](https://github.com/MSNS-DEV/syncbay-template-fastapi-redis/discussions). Ask in Q&A, and share what you built in Show and tell.
+- **Bugs and feature requests:** [open an issue](https://github.com/MSNS-DEV/syncbay-template-fastapi-redis/issues/new/choose). New here? Try a [good first issue](https://github.com/MSNS-DEV/syncbay-template-fastapi-redis/labels/good%20first%20issue).
+- **Contributing:** read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+- **Security:** report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
